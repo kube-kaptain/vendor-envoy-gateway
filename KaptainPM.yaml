@@ -26,6 +26,8 @@ spec:
           destination: 'clusterrole-envoy-gateway.yaml'
         - source: 'templates/envoy-gateway-rbac-1.yaml'
           destination: 'clusterrolebinding-envoy-gateway.yaml'
+        - source: 'templates/envoy-gateway-poddisruptionbudget.yaml'
+          destination: 'poddisruptionbudget-envoy-gateway.yaml'
         - source: 'templates/envoy-gateway-service.yaml'
           destination: 'service-envoy-gateway.yaml'
         - source: 'templates/envoy-gateway-serviceaccount.yaml'
@@ -88,8 +90,13 @@ spec:
           - file: 'rolebinding-infra-manager.yaml'
             expressions:
               - '.subjects[].name = "${ProjectName}"'
+          - file: 'role-leader-election.yaml'
+            expressions:
+              - '.metadata.name |= sub("-role$", "")'
           - file: 'rolebinding-leader-election.yaml'
             expressions:
+              - '.metadata.name |= sub("-rolebinding$", "")'
+              - '.roleRef.name |= sub("-role$", "")'
               - '.subjects[].name = "${ProjectName}"'
           - file: 'job-certgen.yaml'
             expressions:
@@ -100,6 +107,12 @@ spec:
               # Follows the deployment rename above - this selector targets
               # those pods, so it has to move with their labels.
               - '.spec.selector."app.kubernetes.io/name" = "vendor-" + .spec.selector."app.kubernetes.io/name"'
+          - file: 'poddisruptionbudget-envoy-gateway.yaml'
+            expressions:
+              - '.metadata.name = "${ProjectName}"'
+              - '.spec.maxUnavailable = "${VendorEnvoyGateway/PodDisruptionBudgetMaxUnavailable}"'
+              # Follows the deployment rename, as the service selector does.
+              - '.spec.selector.matchLabels."app.kubernetes.io/name" = "vendor-" + .spec.selector.matchLabels."app.kubernetes.io/name"'
           - file: 'mutatingwebhookconfiguration-topology-injector.yaml'
             expressions:
               - '.webhooks[0].namespaceSelector = {"matchExpressions": [{"key": "kubernetes.io/metadata.name", "operator": "In", "values": ["KAPTAIN_NAMESPACES_PLACEHOLDER"]}]} | .webhooks[0].namespaceSelector.matchExpressions[0].values style = "flow"'
@@ -111,9 +124,9 @@ spec:
               - '.roleRef.name = "${Environment}." + .roleRef.name'
               - '.subjects[].name = "${ProjectName}"'
       imageRetags:
-        - sourceImageUri: 'docker.io/envoyproxy/gateway:v1.8.6'
+        - sourceImageUri: 'docker.io/envoyproxy/gateway:v1.9.4'
           tagSuffix: 'gateway'
-        - sourceImageUri: 'docker.io/envoyproxy/ratelimit:8fe6ea42'
+        - sourceImageUri: 'docker.io/envoyproxy/ratelimit:3dfe2f9a'
           tagSuffix: 'ratelimit'
     hooks:
       prePackagePrepare: .github/bin/pre-package-prepare.bash
