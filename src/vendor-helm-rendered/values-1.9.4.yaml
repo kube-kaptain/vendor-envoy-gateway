@@ -184,7 +184,7 @@ config:
       type: Kubernetes
     logging:
       level:
-        default: info
+        default: "${VendorEnvoyGateway/LoggingLevel}"
     extensionApis: {}
 
 createNamespace: false

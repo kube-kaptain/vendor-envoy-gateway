@@ -29,7 +29,7 @@ data:
       controllerName: gateway.envoyproxy.io/${Environment}-gatewayclass-controller
     logging:
       level:
-        default: info
+        default: ${VendorEnvoyGateway/LoggingLevel}
     provider:
       kubernetes:
         deploy:
