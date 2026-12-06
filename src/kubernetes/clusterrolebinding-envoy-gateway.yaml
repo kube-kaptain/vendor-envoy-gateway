@@ -25,5 +25,5 @@ roleRef:
   name: ${Environment}.${ProjectName}-envoy-gateway
 subjects:
   - kind: ServiceAccount
-    name: 'envoy-gateway'
+    name: '${ProjectName}'
     namespace: ${Environment}

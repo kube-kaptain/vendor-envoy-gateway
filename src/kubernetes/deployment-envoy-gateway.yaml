@@ -113,7 +113,7 @@ spec:
             periodSeconds: 1
             failureThreshold: 30
       imagePullSecrets: []
-      serviceAccountName: envoy-gateway
+      serviceAccountName: ${ProjectName}
       terminationGracePeriodSeconds: 10
       volumes:
         - configMap:

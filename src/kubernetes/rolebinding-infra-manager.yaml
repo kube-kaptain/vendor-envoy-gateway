@@ -26,5 +26,5 @@ roleRef:
   name: '${ProjectName}-infra-manager'
 subjects:
   - kind: ServiceAccount
-    name: 'envoy-gateway'
+    name: '${ProjectName}'
     namespace: ${Environment}
