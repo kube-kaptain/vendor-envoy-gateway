@@ -88,8 +88,13 @@ spec:
           - file: 'rolebinding-infra-manager.yaml'
             expressions:
               - '.subjects[].name = "${ProjectName}"'
+          - file: 'role-leader-election.yaml'
+            expressions:
+              - '.metadata.name |= sub("-role$", "")'
           - file: 'rolebinding-leader-election.yaml'
             expressions:
+              - '.metadata.name |= sub("-rolebinding$", "")'
+              - '.roleRef.name |= sub("-role$", "")'
               - '.subjects[].name = "${ProjectName}"'
           - file: 'job-certgen.yaml'
             expressions:
