@@ -40,6 +40,9 @@ global:
 # Values for CRDs dependency
 crds:
   # -- Install Envoy Gateway CRDs, Gateway API CRDs, and Gateway API safe upgrade policy resources. Set to false when these resources are managed separately.
+  # This must be left set to true even though we don't use the CRDs - with it
+  # turned off it breaks the build. Changes to the vendor helm build system
+  # required to change this setting.
   enabled: true
 
 # -- Labels to apply to all resources
