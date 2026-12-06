@@ -11,7 +11,7 @@ global:
   images:
     envoyGateway:
       # -- Full image for the Envoy Gateway control plane Deployment installed by this chart.
-      image: docker.io/envoyproxy/gateway:v1.9.4
+      image: "${VendorEnvoyGateway/EnvironmentDockerRegistryAndNamespace}/${DockerImageName}:${DockerTagGateway}"
       # -- Image pull policy for the Envoy Gateway control plane Deployment.
       # Default behavior: latest images will be Always else IfNotPresent.
       pullPolicy: IfNotPresent
@@ -19,7 +19,7 @@ global:
       pullSecrets: []
     ratelimit:
       # This is the full image name including the hub, repo, and tag.
-      image: "docker.io/envoyproxy/ratelimit:3dfe2f9a"
+      image: "${VendorEnvoyGateway/EnvironmentDockerRegistryAndNamespace}/${DockerImageName}:${DockerTagRatelimit}"
       # Specify image pull policy if default behavior isn't desired.
       # Default behavior: latest images will be Always else IfNotPresent.
       pullPolicy: IfNotPresent
@@ -63,10 +63,10 @@ deployment:
     extraEnv: []
     resources:
       limits:
-        memory: 1024Mi
+        memory: "${VendorEnvoyGateway/Memory}"
       requests:
-        cpu: 100m
-        memory: 256Mi
+        cpu: "${VendorEnvoyGateway/CpuRequest}"
+        memory: "${VendorEnvoyGateway/Memory}"
     securityContext:
       allowPrivilegeEscalation: false
       capabilities:
@@ -89,28 +89,32 @@ deployment:
     # Kubernetes best practice for controllers: use a startupProbe with a generous
     # failure threshold to avoid premature liveness/readiness failures during initialization.
     # Ref: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/#define-startup-probes
+    # successThreshold and timeoutSeconds are nulled on all three probes. Null
+    # removes the chart default, so the rendered probes carry only what differs
+    # from the Kubernetes defaults. Deleting the lines would not do it, because
+    # helm merges the chart's own defaults back in.
     startupProbe:
       httpGet:
         path: /healthz
         port: 8081
       failureThreshold: 30
       periodSeconds: 1
-      successThreshold: 1
-      timeoutSeconds: 1
+      successThreshold: null
+      timeoutSeconds: null
     livenessProbe:
       httpGet:
         path: /healthz
         port: 8081
       periodSeconds: 20
-      successThreshold: 1
-      timeoutSeconds: 1
+      successThreshold: null
+      timeoutSeconds: null
     readinessProbe:
       httpGet:
         path: /readyz
         port: 8081
       periodSeconds: 10
-      successThreshold: 1
-      timeoutSeconds: 1
+      successThreshold: null
+      timeoutSeconds: null
   ports:
     - name: grpc
       port: 18000
@@ -125,7 +129,7 @@ deployment:
       port: 19001
       targetPort: 19001
   priorityClassName: null
-  replicas: 1
+  replicas: "${VendorEnvoyGateway/Replicas}"
   pod:
     affinity: {}
     annotations:
