@@ -97,22 +97,24 @@ deployment:
       httpGet:
         path: /healthz
         port: 8081
-      failureThreshold: 30
-      periodSeconds: 1
+      failureThreshold: "${VendorEnvoyGateway/StartupProbeFailureThreshold}"
+      periodSeconds: "${VendorEnvoyGateway/StartupProbePeriodSeconds}"
       successThreshold: null
       timeoutSeconds: null
     livenessProbe:
       httpGet:
         path: /healthz
         port: 8081
-      periodSeconds: 20
+      failureThreshold: "${VendorEnvoyGateway/LivenessProbeFailureThreshold}"
+      periodSeconds: "${VendorEnvoyGateway/LivenessProbePeriodSeconds}"
       successThreshold: null
       timeoutSeconds: null
     readinessProbe:
       httpGet:
         path: /readyz
         port: 8081
-      periodSeconds: 10
+      failureThreshold: "${VendorEnvoyGateway/ReadinessProbeFailureThreshold}"
+      periodSeconds: "${VendorEnvoyGateway/ReadinessProbePeriodSeconds}"
       successThreshold: null
       timeoutSeconds: null
   ports:

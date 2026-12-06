@@ -69,16 +69,17 @@ spec:
           image: ${VendorEnvoyGateway/EnvironmentDockerRegistryAndNamespace}/${DockerImageName}:${DockerTagGateway}
           imagePullPolicy: IfNotPresent
           startupProbe:
-            failureThreshold: 30
+            failureThreshold: ${VendorEnvoyGateway/StartupProbeFailureThreshold}
             httpGet:
               path: /healthz
               port: 8081
-            periodSeconds: 1
+            periodSeconds: ${VendorEnvoyGateway/StartupProbePeriodSeconds}
           livenessProbe:
+            failureThreshold: ${VendorEnvoyGateway/LivenessProbeFailureThreshold}
             httpGet:
               path: /healthz
               port: 8081
-            periodSeconds: 20
+            periodSeconds: ${VendorEnvoyGateway/LivenessProbePeriodSeconds}
           name: envoy-gateway
           ports:
             - containerPort: 18000
@@ -92,10 +93,11 @@ spec:
             - name: webhook
               containerPort: 9443
           readinessProbe:
+            failureThreshold: ${VendorEnvoyGateway/ReadinessProbeFailureThreshold}
             httpGet:
               path: /readyz
               port: 8081
-            periodSeconds: 10
+            periodSeconds: ${VendorEnvoyGateway/ReadinessProbePeriodSeconds}
           resources:
             limits:
               memory: ${VendorEnvoyGateway/Memory}
