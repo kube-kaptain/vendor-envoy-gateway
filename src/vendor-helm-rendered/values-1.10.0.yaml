@@ -11,7 +11,7 @@ global:
   images:
     envoyGateway:
       # -- Full image for the Envoy Gateway control plane Deployment installed by this chart.
-      image: "${VendorEnvoyGateway/EnvironmentDockerRegistryAndNamespace}/${DockerImageName}:${DockerTagGateway}"
+      image: docker.io/envoyproxy/gateway:v1.10.0
       # -- Image pull policy for the Envoy Gateway control plane Deployment.
       # Default behavior: latest images will be Always else IfNotPresent.
       pullPolicy: IfNotPresent
@@ -19,7 +19,7 @@ global:
       pullSecrets: []
     ratelimit:
       # This is the full image name including the hub, repo, and tag.
-      image: "${VendorEnvoyGateway/EnvironmentDockerRegistryAndNamespace}/${DockerImageName}:${DockerTagRatelimit}"
+      image: "docker.io/envoyproxy/ratelimit:5ae0682e"
       # Specify image pull policy if default behavior isn't desired.
       # Default behavior: latest images will be Always else IfNotPresent.
       pullPolicy: IfNotPresent
@@ -40,9 +40,6 @@ global:
 # Values for CRDs dependency
 crds:
   # -- Install Envoy Gateway CRDs, Gateway API CRDs, and Gateway API safe upgrade policy resources. Set to false when these resources are managed separately.
-  # This must be left set to true even though we don't use the CRDs - with it
-  # turned off it breaks the build. Changes to the vendor helm build system
-  # required to change this setting.
   enabled: true
 
 # -- Labels to apply to all resources
@@ -50,8 +47,7 @@ commonLabels: {}
 
 podDisruptionBudget:
   minAvailable: 0
-  # Set so the budget is rendered. KaptainPM.yaml swaps the number for a token.
-  maxUnavailable: 1
+  # maxUnavailable: 1
   # unhealthyPodEvictionPolicy: IfHealthyBudget
 
 deployment:
@@ -67,10 +63,10 @@ deployment:
     extraEnv: []
     resources:
       limits:
-        memory: "${VendorEnvoyGateway/Memory}"
+        memory: 1024Mi
       requests:
-        cpu: "${VendorEnvoyGateway/CpuRequest}"
-        memory: "${VendorEnvoyGateway/Memory}"
+        cpu: 100m
+        memory: 256Mi
     securityContext:
       allowPrivilegeEscalation: false
       capabilities:
@@ -93,34 +89,28 @@ deployment:
     # Kubernetes best practice for controllers: use a startupProbe with a generous
     # failure threshold to avoid premature liveness/readiness failures during initialization.
     # Ref: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/#define-startup-probes
-    # successThreshold and timeoutSeconds are nulled on all three probes. Null
-    # removes the chart default, so the rendered probes carry only what differs
-    # from the Kubernetes defaults. Deleting the lines would not do it, because
-    # helm merges the chart's own defaults back in.
     startupProbe:
       httpGet:
         path: /healthz
         port: 8081
-      failureThreshold: "${VendorEnvoyGateway/StartupProbeFailureThreshold}"
-      periodSeconds: "${VendorEnvoyGateway/StartupProbePeriodSeconds}"
-      successThreshold: null
-      timeoutSeconds: null
+      failureThreshold: 30
+      periodSeconds: 1
+      successThreshold: 1
+      timeoutSeconds: 1
     livenessProbe:
       httpGet:
         path: /healthz
         port: 8081
-      failureThreshold: "${VendorEnvoyGateway/LivenessProbeFailureThreshold}"
-      periodSeconds: "${VendorEnvoyGateway/LivenessProbePeriodSeconds}"
-      successThreshold: null
-      timeoutSeconds: null
+      periodSeconds: 20
+      successThreshold: 1
+      timeoutSeconds: 1
     readinessProbe:
       httpGet:
         path: /readyz
         port: 8081
-      failureThreshold: "${VendorEnvoyGateway/ReadinessProbeFailureThreshold}"
-      periodSeconds: "${VendorEnvoyGateway/ReadinessProbePeriodSeconds}"
-      successThreshold: null
-      timeoutSeconds: null
+      periodSeconds: 10
+      successThreshold: 1
+      timeoutSeconds: 1
   ports:
     - name: grpc
       port: 18000
@@ -135,7 +125,7 @@ deployment:
       port: 19001
       targetPort: 19001
   priorityClassName: null
-  replicas: "${VendorEnvoyGateway/Replicas}"
+  replicas: 1
   pod:
     affinity: {}
     annotations:
@@ -155,6 +145,15 @@ deployment:
     # - name: foo
     #   configMap:
     #     name: myconfigmap
+    # -- Additional init containers on the deployment definition. Also used for native sidecars (an init container with restartPolicy: Always).
+    initContainers: []
+    # - name: sidecar
+    #   image: my-sidecar:latest
+    #   restartPolicy: Always
+    # -- Additional sidecar containers on the deployment definition.
+    extraContainers: []
+    # - name: sidecar
+    #   image: my-sidecar:latest
     securityContext:
       runAsNonRoot: true
       runAsGroup: 65532
@@ -188,16 +187,8 @@ config:
       type: Kubernetes
     logging:
       level:
-        default: "${VendorEnvoyGateway/LoggingLevel}"
+        default: info
     extensionApis: {}
-    # EnvoyProxyPatch decides whether the controller applies the `patch` blocks
-    # an EnvoyProxy can carry for its Deployment, Service and other resources.
-    # The controller applies them with its own service account, so they are
-    # switched off by default here. The token names the list the flag sits in:
-    # `disabled` (the default) or `enabled` to allow patches again.
-    runtimeFlags:
-      "${VendorEnvoyGateway/EnvoyProxyPatch}":
-        - EnvoyProxyPatch
 
 createNamespace: false
 
