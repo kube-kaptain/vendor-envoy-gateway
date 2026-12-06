@@ -124,9 +124,9 @@ spec:
               - '.roleRef.name = "${Environment}." + .roleRef.name'
               - '.subjects[].name = "${ProjectName}"'
       imageRetags:
-        - sourceImageUri: 'docker.io/envoyproxy/gateway:v1.9.4'
+        - sourceImageUri: 'docker.io/envoyproxy/gateway:v1.10.0'
           tagSuffix: 'gateway'
-        - sourceImageUri: 'docker.io/envoyproxy/ratelimit:3dfe2f9a'
+        - sourceImageUri: 'docker.io/envoyproxy/ratelimit:5ae0682e'
           tagSuffix: 'ratelimit'
     hooks:
       prePackagePrepare: .github/bin/pre-package-prepare.bash
