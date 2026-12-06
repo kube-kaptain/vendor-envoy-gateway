@@ -52,3 +52,6 @@ data:
       watch:
         type: Namespaces
         namespaces: [${VendorEnvoyGateway/MonitoredNamespaceList}]
+    runtimeFlags:
+      ${VendorEnvoyGateway/EnvoyProxyPatch}:
+      - EnvoyProxyPatch

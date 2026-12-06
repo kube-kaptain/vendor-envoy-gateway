@@ -186,6 +186,14 @@ config:
       level:
         default: "${VendorEnvoyGateway/LoggingLevel}"
     extensionApis: {}
+    # EnvoyProxyPatch decides whether the controller applies the `patch` blocks
+    # an EnvoyProxy can carry for its Deployment, Service and other resources.
+    # The controller applies them with its own service account, so they are
+    # switched off by default here. The token names the list the flag sits in:
+    # `disabled` (the default) or `enabled` to allow patches again.
+    runtimeFlags:
+      "${VendorEnvoyGateway/EnvoyProxyPatch}":
+        - EnvoyProxyPatch
 
 createNamespace: false
 
