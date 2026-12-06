@@ -1,4 +1,4 @@
-apiVersion: kaptain.org/1.30
+apiVersion: kaptain.org/1.39
 kind: kubernetes-bundle-vendor-helm-rendered
 metadata:
   description: "Vendored Envoy Gateway helm chart rendered to plain kubernetes manifests"
@@ -78,6 +78,19 @@ spec:
               - '.spec.template.metadata.labels.app = .metadata.name'
               - '.spec.template.metadata.labels."app.kubernetes.io/name" = .metadata.name'
               - '.spec.selector.matchLabels."app.kubernetes.io/name" = .metadata.name'
+              # The service account is named for the project rather than the
+              # upstream fixed name. The pod spec here, the ServiceAccount
+              # itself and the subject of every binding below move together.
+              - '.spec.template.spec.serviceAccountName = "${ProjectName}"'
+          - file: 'serviceaccount-envoy-gateway.yaml'
+            expressions:
+              - '.metadata.name = "${ProjectName}"'
+          - file: 'rolebinding-infra-manager.yaml'
+            expressions:
+              - '.subjects[].name = "${ProjectName}"'
+          - file: 'rolebinding-leader-election.yaml'
+            expressions:
+              - '.subjects[].name = "${ProjectName}"'
           - file: 'job-certgen.yaml'
             expressions:
               - '.metadata.name = .metadata.name + "-${VersionDnsSafe}"'
@@ -96,10 +109,11 @@ spec:
               - '.roleRef.name |= sub("-role$", "")'
               - '.metadata.name = "${Environment}." + .metadata.name'
               - '.roleRef.name = "${Environment}." + .roleRef.name'
+              - '.subjects[].name = "${ProjectName}"'
       imageRetags:
-        - sourceImageUri: 'docker.io/envoyproxy/gateway:v1.7.5'
+        - sourceImageUri: 'docker.io/envoyproxy/gateway:v1.8.6'
           tagSuffix: 'gateway'
-        - sourceImageUri: 'docker.io/envoyproxy/ratelimit:f2fb1577'
+        - sourceImageUri: 'docker.io/envoyproxy/ratelimit:8fe6ea42'
           tagSuffix: 'ratelimit'
     hooks:
       prePackagePrepare: .github/bin/pre-package-prepare.bash
