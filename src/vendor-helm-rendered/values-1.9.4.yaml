@@ -50,7 +50,8 @@ commonLabels: {}
 
 podDisruptionBudget:
   minAvailable: 0
-  # maxUnavailable: 1
+  # Set so the budget is rendered. KaptainPM.yaml swaps the number for a token.
+  maxUnavailable: 1
   # unhealthyPodEvictionPolicy: IfHealthyBudget
 
 deployment:

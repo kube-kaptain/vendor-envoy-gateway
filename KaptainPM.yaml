@@ -26,6 +26,8 @@ spec:
           destination: 'clusterrole-envoy-gateway.yaml'
         - source: 'templates/envoy-gateway-rbac-1.yaml'
           destination: 'clusterrolebinding-envoy-gateway.yaml'
+        - source: 'templates/envoy-gateway-poddisruptionbudget.yaml'
+          destination: 'poddisruptionbudget-envoy-gateway.yaml'
         - source: 'templates/envoy-gateway-service.yaml'
           destination: 'service-envoy-gateway.yaml'
         - source: 'templates/envoy-gateway-serviceaccount.yaml'
@@ -105,6 +107,12 @@ spec:
               # Follows the deployment rename above - this selector targets
               # those pods, so it has to move with their labels.
               - '.spec.selector."app.kubernetes.io/name" = "vendor-" + .spec.selector."app.kubernetes.io/name"'
+          - file: 'poddisruptionbudget-envoy-gateway.yaml'
+            expressions:
+              - '.metadata.name = "${ProjectName}"'
+              - '.spec.maxUnavailable = "${VendorEnvoyGateway/PodDisruptionBudgetMaxUnavailable}"'
+              # Follows the deployment rename, as the service selector does.
+              - '.spec.selector.matchLabels."app.kubernetes.io/name" = "vendor-" + .spec.selector.matchLabels."app.kubernetes.io/name"'
           - file: 'mutatingwebhookconfiguration-topology-injector.yaml'
             expressions:
               - '.webhooks[0].namespaceSelector = {"matchExpressions": [{"key": "kubernetes.io/metadata.name", "operator": "In", "values": ["KAPTAIN_NAMESPACES_PLACEHOLDER"]}]} | .webhooks[0].namespaceSelector.matchExpressions[0].values style = "flow"'
