@@ -26,6 +26,4 @@ Our packaging version appends an increment: `1.3.0.1`, `1.3.0.2`, etc.
 
 - `src/config/VendorHelmRenderedVersion` - upstream chart version
 - `src/vendor-helm-rendered/values-*.yaml` - version-specific helm values overrides
-- `src/vendor-helm-rendered/transforms-global/` - yq transforms applied to all files
-- `src/vendor-helm-rendered/transforms/` - per-file yq transforms
 - `src/kubernetes/` - final committed output (plain manifests)
