@@ -84,6 +84,12 @@ spec:
               # upstream fixed name. The pod spec here, the ServiceAccount
               # itself and the subject of every binding below move together.
               - '.spec.template.spec.serviceAccountName = "${ProjectName}"'
+              # The config map is named for the project too. Only this volume
+              # reference uses its name: the controller reads the mounted file.
+              - '(.spec.template.spec.volumes[] | select(.name == "envoy-gateway-config") | .configMap.name) = "${ProjectName}"'
+          - file: 'configmap-envoy-gateway-config.yaml'
+            expressions:
+              - '.metadata.name = "${ProjectName}"'
           - file: 'serviceaccount-envoy-gateway.yaml'
             expressions:
               - '.metadata.name = "${ProjectName}"'

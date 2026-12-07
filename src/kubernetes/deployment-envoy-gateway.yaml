@@ -131,7 +131,7 @@ spec:
       volumes:
         - configMap:
             defaultMode: 420
-            name: envoy-gateway-config
+            name: ${ProjectName}
           name: envoy-gateway-config
         - name: certs
           secret:
