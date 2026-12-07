@@ -61,7 +61,7 @@ spec:
               - '.metadata.name = "${Environment}." + .metadata.name'
           - file: 'clusterrole-envoy-gateway.yaml'
             expressions:
-              - '.metadata.name |= sub("-role$", "")'
+              - '.metadata.name |= sub("-envoy-gateway-role$", "")'
               - '.metadata.name = "${Environment}." + .metadata.name'
               - '.rules += [{"apiGroups": ["authentication.k8s.io"], "resources": ["tokenreviews"], "verbs": ["create"]}, {"apiGroups": ["authorization.k8s.io"], "resources": ["subjectaccessreviews"], "verbs": ["create"]}]'
           - file: 'clusterrolebinding-certgen.yaml'
@@ -124,8 +124,8 @@ spec:
               - '.webhooks[0].namespaceSelector = {"matchExpressions": [{"key": "kubernetes.io/metadata.name", "operator": "In", "values": ["KAPTAIN_NAMESPACES_PLACEHOLDER"]}]} | .webhooks[0].namespaceSelector.matchExpressions[0].values style = "flow"'
           - file: 'clusterrolebinding-envoy-gateway.yaml'
             expressions:
-              - '.metadata.name |= sub("-rolebinding$", "")'
-              - '.roleRef.name |= sub("-role$", "")'
+              - '.metadata.name |= sub("-envoy-gateway-rolebinding$", "")'
+              - '.roleRef.name |= sub("-envoy-gateway-role$", "")'
               - '.metadata.name = "${Environment}." + .metadata.name'
               - '.roleRef.name = "${Environment}." + .roleRef.name'
               - '.subjects[].name = "${ProjectName}"'
