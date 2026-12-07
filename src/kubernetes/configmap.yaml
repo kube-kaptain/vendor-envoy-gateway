@@ -2,7 +2,7 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: envoy-gateway-config
+  name: ${ProjectName}
   namespace: ${Environment}
   labels:
     app.kubernetes.io/name: ${ProjectName}

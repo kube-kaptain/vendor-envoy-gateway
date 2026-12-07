@@ -19,23 +19,27 @@ spec:
         - source: 'templates/certgen.yaml'
           destination: 'job-certgen.yaml'
         - source: 'templates/envoy-gateway-config.yaml'
-          destination: 'configmap-envoy-gateway-config.yaml'
+          destination: 'configmap.yaml'
         - source: 'templates/envoy-gateway-deployment.yaml'
-          destination: 'deployment-envoy-gateway.yaml'
+          destination: 'deployment.yaml'
         - source: 'templates/envoy-gateway-rbac-0.yaml'
-          destination: 'clusterrole-envoy-gateway.yaml'
+          destination: 'clusterrole.yaml'
         - source: 'templates/envoy-gateway-rbac-1.yaml'
-          destination: 'clusterrolebinding-envoy-gateway.yaml'
+          destination: 'clusterrolebinding.yaml'
         - source: 'templates/envoy-gateway-poddisruptionbudget.yaml'
-          destination: 'poddisruptionbudget-envoy-gateway.yaml'
+          destination: 'poddisruptionbudget.yaml'
         - source: 'templates/envoy-gateway-service.yaml'
-          destination: 'service-envoy-gateway.yaml'
+          destination: 'service.yaml'
         - source: 'templates/envoy-gateway-serviceaccount.yaml'
-          destination: 'serviceaccount-envoy-gateway.yaml'
+          destination: 'serviceaccount.yaml'
         - source: 'templates/infra-manager-rbac-0.yaml'
           destination: 'role-infra-manager.yaml'
         - source: 'templates/infra-manager-rbac-1.yaml'
           destination: 'rolebinding-infra-manager.yaml'
+        - source: 'templates/infra-manager-rbac-0.yaml'
+          destination: 'clusterrole-infra-reader.yaml'
+        - source: 'templates/infra-manager-rbac-1.yaml'
+          destination: 'clusterrolebinding-infra-reader.yaml'
         - source: 'templates/leader-election-rbac-0.yaml'
           destination: 'role-leader-election.yaml'
         - source: 'templates/leader-election-rbac-1.yaml'
@@ -48,7 +52,7 @@ spec:
           destination: 'mutatingwebhookconfiguration-topology-injector.yaml'
       sedReplace:
         perFile:
-          - file: 'configmap-envoy-gateway-config.yaml'
+          - file: 'configmap.yaml'
             patterns:
               - 's|gateway.envoyproxy.io/gatewayclass-controller|gateway.envoyproxy.io/${Environment}-gatewayclass-controller|'
               - 's|^      type: Kubernetes$|      type: Kubernetes\n      watch:\n        type: Namespaces\n        namespaces: [${VendorEnvoyGateway/MonitoredNamespaceList}]|'
@@ -59,9 +63,9 @@ spec:
             expressions:
               - '.metadata.name |= sub(":[^:]*$", "")'
               - '.metadata.name = "${Environment}." + .metadata.name'
-          - file: 'clusterrole-envoy-gateway.yaml'
+          - file: 'clusterrole.yaml'
             expressions:
-              - '.metadata.name |= sub("-role$", "")'
+              - '.metadata.name |= sub("-envoy-gateway-role$", "")'
               - '.metadata.name = "${Environment}." + .metadata.name'
               - '.rules += [{"apiGroups": ["authentication.k8s.io"], "resources": ["tokenreviews"], "verbs": ["create"]}, {"apiGroups": ["authorization.k8s.io"], "resources": ["subjectaccessreviews"], "verbs": ["create"]}]'
           - file: 'clusterrolebinding-certgen.yaml'
@@ -70,9 +74,9 @@ spec:
               - '.roleRef.name |= sub(":[^:]*$", "")'
               - '.metadata.name = "${Environment}." + .metadata.name'
               - '.roleRef.name = "${Environment}." + .roleRef.name'
-          - file: 'deployment-envoy-gateway.yaml'
+          - file: 'deployment.yaml'
             expressions:
-              - '.metadata.name = "vendor-" + .metadata.name'
+              - '.metadata.name = "${ProjectName}"'
               # The rename above has to carry the app labels with it: they are
               # what reaches the ReplicaSet and Pods, so they must equal
               # metadata.name. Derived from it rather than prefixed again so
@@ -84,11 +88,36 @@ spec:
               # upstream fixed name. The pod spec here, the ServiceAccount
               # itself and the subject of every binding below move together.
               - '.spec.template.spec.serviceAccountName = "${ProjectName}"'
-          - file: 'serviceaccount-envoy-gateway.yaml'
+              # The config map is named for the project too. Only this volume
+              # reference uses its name: the controller reads the mounted file.
+              - '(.spec.template.spec.volumes[] | select(.name == "envoy-gateway-config") | .configMap.name) = "${ProjectName}"'
+          - file: 'configmap.yaml'
+            expressions:
+              - '.metadata.name = "${ProjectName}"'
+          - file: 'serviceaccount.yaml'
             expressions:
               - '.metadata.name = "${ProjectName}"'
           - file: 'rolebinding-infra-manager.yaml'
             expressions:
+              - '.subjects[].name = "${ProjectName}"'
+          # Cluster-wide read on what the infra manager Role can write in one
+          # namespace. Made from that Role so the kinds follow upstream.
+          - file: 'clusterrole-infra-reader.yaml'
+            expressions:
+              - '.kind = "ClusterRole"'
+              - 'del(.metadata.namespace)'
+              - '.metadata.name |= sub("-infra-manager$", "-infra-reader")'
+              - '.metadata.name = "${Environment}." + .metadata.name'
+              - '.rules[].verbs = ["get", "list", "watch"]'
+          - file: 'clusterrolebinding-infra-reader.yaml'
+            expressions:
+              - '.kind = "ClusterRoleBinding"'
+              - 'del(.metadata.namespace)'
+              - '.metadata.name |= sub("-infra-manager$", "-infra-reader")'
+              - '.metadata.name = "${Environment}." + .metadata.name'
+              - '.roleRef.kind = "ClusterRole"'
+              - '.roleRef.name |= sub("-infra-manager$", "-infra-reader")'
+              - '.roleRef.name = "${Environment}." + .roleRef.name'
               - '.subjects[].name = "${ProjectName}"'
           - file: 'role-leader-election.yaml'
             expressions:
@@ -102,24 +131,24 @@ spec:
             expressions:
               - '.metadata.name = .metadata.name + "-${VersionDnsSafe}"'
               - 'del(.spec.ttlSecondsAfterFinished)'
-          - file: 'service-envoy-gateway.yaml'
+          - file: 'service.yaml'
             expressions:
               # Follows the deployment rename above - this selector targets
               # those pods, so it has to move with their labels.
-              - '.spec.selector."app.kubernetes.io/name" = "vendor-" + .spec.selector."app.kubernetes.io/name"'
-          - file: 'poddisruptionbudget-envoy-gateway.yaml'
+              - '.spec.selector."app.kubernetes.io/name" = "${ProjectName}"'
+          - file: 'poddisruptionbudget.yaml'
             expressions:
               - '.metadata.name = "${ProjectName}"'
               - '.spec.maxUnavailable = "${VendorEnvoyGateway/PodDisruptionBudgetMaxUnavailable}"'
               # Follows the deployment rename, as the service selector does.
-              - '.spec.selector.matchLabels."app.kubernetes.io/name" = "vendor-" + .spec.selector.matchLabels."app.kubernetes.io/name"'
+              - '.spec.selector.matchLabels."app.kubernetes.io/name" = "${ProjectName}"'
           - file: 'mutatingwebhookconfiguration-topology-injector.yaml'
             expressions:
               - '.webhooks[0].namespaceSelector = {"matchExpressions": [{"key": "kubernetes.io/metadata.name", "operator": "In", "values": ["KAPTAIN_NAMESPACES_PLACEHOLDER"]}]} | .webhooks[0].namespaceSelector.matchExpressions[0].values style = "flow"'
-          - file: 'clusterrolebinding-envoy-gateway.yaml'
+          - file: 'clusterrolebinding.yaml'
             expressions:
-              - '.metadata.name |= sub("-rolebinding$", "")'
-              - '.roleRef.name |= sub("-role$", "")'
+              - '.metadata.name |= sub("-envoy-gateway-rolebinding$", "")'
+              - '.roleRef.name |= sub("-envoy-gateway-role$", "")'
               - '.metadata.name = "${Environment}." + .metadata.name'
               - '.roleRef.name = "${Environment}." + .roleRef.name'
               - '.subjects[].name = "${ProjectName}"'
