@@ -2,7 +2,7 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: vendor-envoy-gateway
+  name: ${ProjectName}
   namespace: ${Environment}
   labels:
     control-plane: envoy-gateway
@@ -26,7 +26,7 @@ spec:
   selector:
     matchLabels:
       control-plane: envoy-gateway
-      app.kubernetes.io/name: vendor-envoy-gateway
+      app.kubernetes.io/name: ${ProjectName}
       app.kubernetes.io/instance: vendor-envoy-gateway
   template:
     metadata:
@@ -35,9 +35,9 @@ spec:
         prometheus.io/scrape: "true"
       labels:
         control-plane: envoy-gateway
-        app.kubernetes.io/name: vendor-envoy-gateway
+        app.kubernetes.io/name: ${ProjectName}
         app.kubernetes.io/instance: vendor-envoy-gateway
-        app: vendor-envoy-gateway
+        app: ${ProjectName}
     spec:
       automountServiceAccountToken: true
       securityContext:

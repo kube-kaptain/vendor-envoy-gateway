@@ -25,7 +25,7 @@ spec:
   type: ClusterIP
   selector:
     control-plane: envoy-gateway
-    app.kubernetes.io/name: vendor-envoy-gateway
+    app.kubernetes.io/name: ${ProjectName}
     app.kubernetes.io/instance: vendor-envoy-gateway
   ports:
     - name: grpc
