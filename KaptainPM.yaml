@@ -92,6 +92,8 @@ spec:
               - '(.spec.template.spec.volumes[] | select(.name == "envoy-gateway-config") | .configMap.name) = "${ProjectName}"'
               # Quoted so a bare byte count still deploys as a string.
               - '(.spec.template.spec.containers[0].env[] | select(.name == "GOMEMLIMIT") | .value) style = "double"'
+              # The chart has no value for this, so it is set here.
+              - '.spec.minReadySeconds = "${VendorEnvoyGateway/MinReadySeconds}"'
           - file: 'configmap.yaml'
             expressions:
               - '.metadata.name = "${ProjectName}"'

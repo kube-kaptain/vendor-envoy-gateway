@@ -142,3 +142,4 @@ spec:
         # root filesystem is read-only by default (readOnlyRootFilesystem).
         - name: wasm-cache
           emptyDir: {}
+  minReadySeconds: ${VendorEnvoyGateway/MinReadySeconds}
