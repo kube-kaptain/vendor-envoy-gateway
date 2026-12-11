@@ -90,6 +90,8 @@ spec:
               # The config map is named for the project too. Only this volume
               # reference uses its name: the controller reads the mounted file.
               - '(.spec.template.spec.volumes[] | select(.name == "envoy-gateway-config") | .configMap.name) = "${ProjectName}"'
+              # Quoted so a bare byte count still deploys as a string.
+              - '(.spec.template.spec.containers[0].env[] | select(.name == "GOMEMLIMIT") | .value) style = "double"'
           - file: 'configmap.yaml'
             expressions:
               - '.metadata.name = "${ProjectName}"'
