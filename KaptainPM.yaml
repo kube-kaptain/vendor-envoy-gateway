@@ -55,8 +55,7 @@ spec:
           - file: 'configmap.yaml'
             patterns:
               - 's|gateway.envoyproxy.io/gatewayclass-controller|gateway.envoyproxy.io/${Environment}-gatewayclass-controller|'
-              - 's|^      type: Kubernetes$|      type: Kubernetes\n      watch:\n        type: Namespaces\n        namespaces: [${VendorEnvoyGateway/MonitoredNamespaceList}]|'
-              - 's|^      kubernetes:$|      kubernetes:\n        deploy:\n          type: GatewayNamespace|'
+              - 's|^      kubernetes:$|      kubernetes:\n        deploy:\n          type: GatewayNamespace\n        watch:\n          type: Namespaces\n          namespaces: [${VendorEnvoyGateway/MonitoredNamespaceList}]|'
       yqTransform:
         perFile:
           - file: 'clusterrole-certgen.yaml'

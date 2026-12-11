@@ -34,6 +34,9 @@ data:
       kubernetes:
         deploy:
           type: GatewayNamespace
+        watch:
+          type: Namespaces
+          namespaces: [${VendorEnvoyGateway/MonitoredNamespaceList}]
         rateLimitDeployment:
           container:
             image: ${VendorEnvoyGateway/EnvironmentDockerRegistryAndNamespace}/${DockerImageName}:${DockerTagRatelimit}
@@ -49,9 +52,6 @@ data:
         shutdownManager:
           image: ${VendorEnvoyGateway/EnvironmentDockerRegistryAndNamespace}/${DockerImageName}:${DockerTagGateway}
       type: Kubernetes
-      watch:
-        type: Namespaces
-        namespaces: [${VendorEnvoyGateway/MonitoredNamespaceList}]
     runtimeFlags:
       ${VendorEnvoyGateway/EnvoyProxyPatch}:
       - EnvoyProxyPatch
