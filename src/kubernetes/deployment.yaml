@@ -66,6 +66,8 @@ spec:
               value: ${ProjectName}
             - name: KUBERNETES_CLUSTER_DOMAIN
               value: cluster.local
+            - name: GOMEMLIMIT
+              value: "${VendorEnvoyGateway/GoMemoryLimit}"
           image: ${VendorEnvoyGateway/EnvironmentDockerRegistryAndNamespace}/${DockerImageName}:${DockerTagGateway}
           imagePullPolicy: IfNotPresent
           startupProbe:
@@ -140,3 +142,4 @@ spec:
         # root filesystem is read-only by default (readOnlyRootFilesystem).
         - name: wasm-cache
           emptyDir: {}
+  minReadySeconds: ${VendorEnvoyGateway/MinReadySeconds}

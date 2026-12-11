@@ -42,8 +42,10 @@ Tokens are written `${VendorEnvoyGateway/<Name>}`.
 | `MonitoredNamespaceList`                | none, required         | Namespaces to watch, comma separated                                         |
 | `EnvironmentDockerRegistryAndNamespace` | `ghcr.io/kube-kaptain` | Where the retagged images are pulled from                                    |
 | `Replicas`                              | `1`                    | Controller replicas                                                          |
+| `MinReadySeconds`                       | `30`                   | Seconds a new controller pod must stay Ready before a rollout continues      |
 | `CpuRequest`                            | `100m`                 | Controller CPU request                                                       |
-| `Memory`                                | `1024Mi`               | Controller memory request and limit                                          |
+| `Memory`                                | `240Mi`                | Controller memory request and limit                                          |
+| `GoMemoryLimit`                         | `200MiB`               | Go soft memory limit (`GOMEMLIMIT`); keep it below `Memory`                  |
 | `LoggingLevel`                          | `info`                 | Controller log level                                                         |
 | `EnvoyProxyPatch`                       | `disabled`             | `disabled` or `enabled`: whether `patch` blocks on an EnvoyProxy are applied |
 | `PodDisruptionBudgetMaxUnavailable`     | `1`                    | `maxUnavailable` on the controller's PodDisruptionBudget                     |

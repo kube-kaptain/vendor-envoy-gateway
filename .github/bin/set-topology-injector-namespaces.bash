@@ -13,10 +13,19 @@ set -euo pipefail
 
 WEBHOOK="${OUTPUT_SUB_PATH}/helm-processing/H-validated/mutatingwebhookconfiguration-topology-injector.yaml"
 
-if [[ -f "${WEBHOOK}" ]]; then
-  echo "Replacing topology injector namespace values placeholder..."
-  sed -e 's|\["KAPTAIN_NAMESPACES_PLACEHOLDER"\]|[${VendorEnvoyGateway/MonitoredNamespaceList}]|' \
-      -e 's|\[KAPTAIN_NAMESPACES_PLACEHOLDER\]|[${VendorEnvoyGateway/MonitoredNamespaceList}]|' \
-      "${WEBHOOK}" > "${WEBHOOK}.tmp" && mv "${WEBHOOK}.tmp" "${WEBHOOK}"
-  echo "Topology injector namespace values updated"
+if [[ ! -f "${WEBHOOK}" ]]; then
+  echo "Topology injector webhook not found: ${WEBHOOK}" >&2
+  exit 1
 fi
+
+echo "Replacing topology injector namespace values placeholder..."
+sed -e 's|\["KAPTAIN_NAMESPACES_PLACEHOLDER"\]|[${VendorEnvoyGateway/MonitoredNamespaceList}]|' \
+    -e 's|\[KAPTAIN_NAMESPACES_PLACEHOLDER\]|[${VendorEnvoyGateway/MonitoredNamespaceList}]|' \
+    "${WEBHOOK}" > "${WEBHOOK}.tmp" && mv "${WEBHOOK}.tmp" "${WEBHOOK}"
+
+if ! grep -q -F '[${VendorEnvoyGateway/MonitoredNamespaceList}]' "${WEBHOOK}"; then
+  echo "Namespace placeholder was not replaced in ${WEBHOOK} - the yq transform in KaptainPM.yaml may have changed" >&2
+  exit 1
+fi
+
+echo "Topology injector namespace values updated"

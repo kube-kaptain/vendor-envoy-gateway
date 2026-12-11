@@ -55,8 +55,7 @@ spec:
           - file: 'configmap.yaml'
             patterns:
               - 's|gateway.envoyproxy.io/gatewayclass-controller|gateway.envoyproxy.io/${Environment}-gatewayclass-controller|'
-              - 's|^      type: Kubernetes$|      type: Kubernetes\n      watch:\n        type: Namespaces\n        namespaces: [${VendorEnvoyGateway/MonitoredNamespaceList}]|'
-              - 's|^      kubernetes:$|      kubernetes:\n        deploy:\n          type: GatewayNamespace|'
+              - 's|^      kubernetes:$|      kubernetes:\n        deploy:\n          type: GatewayNamespace\n        watch:\n          type: Namespaces\n          namespaces: [${VendorEnvoyGateway/MonitoredNamespaceList}]|'
       yqTransform:
         perFile:
           - file: 'clusterrole-certgen.yaml'
@@ -91,6 +90,10 @@ spec:
               # The config map is named for the project too. Only this volume
               # reference uses its name: the controller reads the mounted file.
               - '(.spec.template.spec.volumes[] | select(.name == "envoy-gateway-config") | .configMap.name) = "${ProjectName}"'
+              # Quoted so a bare byte count still deploys as a string.
+              - '(.spec.template.spec.containers[0].env[] | select(.name == "GOMEMLIMIT") | .value) style = "double"'
+              # The chart has no value for this, so it is set here.
+              - '.spec.minReadySeconds = "${VendorEnvoyGateway/MinReadySeconds}"'
           - file: 'configmap.yaml'
             expressions:
               - '.metadata.name = "${ProjectName}"'
