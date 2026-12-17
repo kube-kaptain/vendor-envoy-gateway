@@ -37,18 +37,6 @@ data:
         watch:
           type: Namespaces
           namespaces: [${VendorEnvoyGateway/MonitoredNamespaceList}]
-        rateLimitDeployment:
-          container:
-            image: ${VendorEnvoyGateway/EnvironmentDockerRegistryAndNamespace}/${DockerImageName}:${DockerTagRatelimit}
-          patch:
-            type: StrategicMerge
-            value:
-              spec:
-                template:
-                  spec:
-                    containers:
-                    - imagePullPolicy: IfNotPresent
-                      name: envoy-ratelimit
         shutdownManager:
           image: ${VendorEnvoyGateway/EnvironmentDockerRegistryAndNamespace}/${DockerImageName}:${DockerTagGateway}
       type: Kubernetes

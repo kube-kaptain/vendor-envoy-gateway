@@ -53,7 +53,6 @@ verify_image() {
 }
 
 verify_image gateway envoyGateway
-verify_image ratelimit ratelimit
 
 if [[ "${mismatch}" == "true" ]]; then
   exit 1
