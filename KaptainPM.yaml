@@ -56,6 +56,8 @@ spec:
             patterns:
               - 's|gateway.envoyproxy.io/gatewayclass-controller|gateway.envoyproxy.io/${Environment}-gatewayclass-controller|'
               - 's|^      kubernetes:$|      kubernetes:\n        deploy:\n          type: GatewayNamespace\n        watch:\n          type: Namespaces\n          namespaces: [${VendorEnvoyGateway/MonitoredNamespaceList}]|'
+              # Global rate limiting is not offered, so its block is removed.
+              - '/^        rateLimitDeployment:$/,/^        shutdownManager:$/{/shutdownManager:$/!d;}'
       yqTransform:
         perFile:
           - file: 'clusterrole-certgen.yaml'
@@ -158,8 +160,6 @@ spec:
       imageRetags:
         - sourceImageUri: 'docker.io/envoyproxy/gateway:v1.10.0'
           tagSuffix: 'gateway'
-        - sourceImageUri: 'docker.io/envoyproxy/ratelimit:5ae0682e'
-          tagSuffix: 'ratelimit'
     hooks:
       prePackagePrepare: .github/bin/pre-package-prepare.bash
   global:

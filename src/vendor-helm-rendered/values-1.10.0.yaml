@@ -17,14 +17,6 @@ global:
       pullPolicy: IfNotPresent
       # -- Pull secrets for the Envoy Gateway control plane Deployment.
       pullSecrets: []
-    ratelimit:
-      # This is the full image name including the hub, repo, and tag.
-      image: "${VendorEnvoyGateway/EnvironmentDockerRegistryAndNamespace}/${DockerImageName}:${DockerTagRatelimit}"
-      # Specify image pull policy if default behavior isn't desired.
-      # Default behavior: latest images will be Always else IfNotPresent.
-      pullPolicy: IfNotPresent
-      # List of secrets in the same namespace of the component that can be used to pull images from private repositories.
-      pullSecrets: []
     envoyProxy:
       # -- Full image for the managed Envoy Proxy data plane.
       # This updates the generated `envoyProxy` config and does not change the `envoy-gateway`
@@ -127,9 +119,6 @@ deployment:
     - name: grpc
       port: 18000
       targetPort: 18000
-    - name: ratelimit
-      port: 18001
-      targetPort: 18001
     - name: wasm
       port: 18002
       targetPort: 18002
